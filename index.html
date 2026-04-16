@@ -382,11 +382,13 @@
         display: flex;
         align-items: center;
         justify-content: center;
+        height: 20px;
         margin-bottom: 4px;
       }
       .opt .opt-ico svg {
         width: 16px;
         height: 16px;
+        display: block;
       }
       .opt.on {
         border-color: var(--accent);
@@ -1914,6 +1916,11 @@
       /* ─── RENDER STRIP ─── */
       async function renderStrip() {
         const ctx = strip.getContext("2d");
+        const size = 1200;
+        const cell = size / 2;
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+
         const SZ = 360,
           PAD = 20,
           GAP = 10;
@@ -1943,14 +1950,14 @@
             }));
             break;
           case "2x2": {
-            const s2 = 170;
+            const s2 = Math.floor((SZ - GAP) / 2);
             W = s2 * 2 + GAP + PAD * 2;
             H = s2 * 2 + GAP + PAD * 2;
             slots = [
-              { x: PAD, y: PAD },
-              { x: PAD + s2 + GAP, y: PAD },
-              { x: PAD, y: PAD + s2 + GAP },
-              { x: PAD + s2 + GAP, y: PAD + s2 + GAP },
+              { x: PAD, y: PAD, sz: s2 },
+              { x: PAD + s2 + GAP, y: PAD, sz: s2 },
+              { x: PAD, y: PAD + s2 + GAP, sz: s2 },
+              { x: PAD + s2 + GAP, y: PAD + s2 + GAP, sz: s2 },
             ];
             break;
           }
