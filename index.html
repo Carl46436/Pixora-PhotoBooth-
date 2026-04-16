@@ -1,0 +1,2186 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,user-scalable=no"
+    />
+    <title>Pixora</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Lucide icons CDN -->
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      :root {
+        --bg: #0a0a0f;
+        --surf: #111118;
+        --card: #1a1a24;
+        --border: rgba(255, 255, 255, 0.08);
+        --border-hi: rgba(255, 255, 255, 0.18);
+        --accent: #e8c547;
+        --accent2: #c084fc;
+        --text: #f0f0f5;
+        --muted: rgba(240, 240, 245, 0.38);
+        --muted2: rgba(240, 240, 245, 0.6);
+        --radius: 14px;
+        --radius-sm: 8px;
+      }
+
+      html,
+      body {
+        height: 100%;
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Space Grotesk", sans-serif;
+        overscroll-behavior: none;
+      }
+
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        background:
+          radial-gradient(
+            ellipse at 0% 0%,
+            rgba(192, 132, 252, 0.07) 0%,
+            transparent 50%
+          ),
+          radial-gradient(
+            ellipse at 100% 100%,
+            rgba(232, 197, 71, 0.06) 0%,
+            transparent 50%
+          );
+      }
+
+      #app {
+        max-width: 440px;
+        margin: 0 auto;
+        min-height: 100%;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+      }
+
+      /* HEADER */
+      .hdr {
+        padding: 18px 18px 10px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .hdr-logo {
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+      }
+      .hdr-logo h1 {
+        font-family: "Instrument Serif", serif;
+        font-size: 1.9rem;
+        font-weight: 400;
+        letter-spacing: -0.5px;
+        color: var(--text);
+        line-height: 1;
+      }
+      .hdr-logo span {
+        font-size: 0.58rem;
+        letter-spacing: 3.5px;
+        text-transform: uppercase;
+        color: var(--muted);
+        font-weight: 500;
+      }
+      .hdr-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        border: 1px solid var(--border);
+        background: var(--card);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--muted2);
+        cursor: pointer;
+        transition: all 0.15s;
+      }
+      .hdr-icon:hover {
+        border-color: var(--border-hi);
+        color: var(--text);
+      }
+
+      /* CAMERA */
+      .cam-wrap {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 1;
+        background: #000;
+        overflow: hidden;
+      }
+      #video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transform: scaleX(-1);
+        display: block;
+      }
+      .no-cam {
+        position: absolute;
+        inset: 0;
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        color: var(--muted);
+        font-size: 0.78rem;
+        text-align: center;
+        padding: 20px;
+      }
+
+      .cam-ui {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+      .cam-tl,
+      .cam-tr,
+      .cam-bl,
+      .cam-br {
+        position: absolute;
+        width: 20px;
+        height: 20px;
+        pointer-events: none;
+      }
+      .cam-tl {
+        top: 10px;
+        left: 10px;
+        border-top: 2px solid rgba(255, 255, 255, 0.5);
+        border-left: 2px solid rgba(255, 255, 255, 0.5);
+      }
+      .cam-tr {
+        top: 10px;
+        right: 10px;
+        border-top: 2px solid rgba(255, 255, 255, 0.5);
+        border-right: 2px solid rgba(255, 255, 255, 0.5);
+      }
+      .cam-bl {
+        bottom: 10px;
+        left: 10px;
+        border-bottom: 2px solid rgba(255, 255, 255, 0.5);
+        border-left: 2px solid rgba(255, 255, 255, 0.5);
+      }
+      .cam-br {
+        bottom: 10px;
+        right: 10px;
+        border-bottom: 2px solid rgba(255, 255, 255, 0.5);
+        border-right: 2px solid rgba(255, 255, 255, 0.5);
+      }
+
+      .flip-btn {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        z-index: 15;
+        background: rgba(0, 0, 0, 0.45);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        color: #fff;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        cursor: pointer;
+        backdrop-filter: blur(10px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: transform 0.15s;
+        pointer-events: all;
+      }
+      .flip-btn:active {
+        transform: scale(0.88);
+      }
+
+      .badge {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        z-index: 12;
+        background: rgba(0, 0, 0, 0.55);
+        color: var(--text);
+        font-size: 0.62rem;
+        padding: 4px 10px;
+        border-radius: 20px;
+        letter-spacing: 1px;
+        font-weight: 500;
+        backdrop-filter: blur(6px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .thumbs {
+        position: absolute;
+        bottom: 10px;
+        left: 10px;
+        display: flex;
+        gap: 5px;
+        z-index: 12;
+      }
+      .thumb {
+        width: 44px;
+        height: 44px;
+        border-radius: 6px;
+        border: 2px solid rgba(255, 255, 255, 0.35);
+        overflow: hidden;
+        background: rgba(0, 0, 0, 0.4);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+      .thumb svg {
+        color: var(--muted);
+        width: 18px;
+        height: 18px;
+      }
+      .thumb img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      /* COUNTDOWN */
+      .cdown-wrap {
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.3);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 25;
+      }
+      .cdown-num {
+        font-family: "Instrument Serif", serif;
+        font-size: 8rem;
+        color: #fff;
+        opacity: 0.95;
+        animation: popIn 0.92s ease-out forwards;
+      }
+      @keyframes popIn {
+        0% {
+          transform: scale(2);
+          opacity: 0;
+        }
+        25% {
+          transform: scale(0.95);
+          opacity: 1;
+        }
+        75% {
+          transform: scale(1);
+          opacity: 1;
+        }
+        100% {
+          transform: scale(0.75);
+          opacity: 0;
+        }
+      }
+      .flash-el {
+        position: absolute;
+        inset: 0;
+        background: #fff;
+        z-index: 30;
+        pointer-events: none;
+        animation: doFlash 0.32s ease-out forwards;
+      }
+      @keyframes doFlash {
+        0% {
+          opacity: 0.9;
+        }
+        100% {
+          opacity: 0;
+        }
+      }
+
+      /* CONTROLS */
+      .ctrl {
+        background: var(--surf);
+        border-top: 1px solid var(--border);
+        padding: 12px 14px 10px;
+      }
+
+      .tabs {
+        display: flex;
+        gap: 2px;
+        background: var(--bg);
+        border-radius: 10px;
+        padding: 3px;
+        margin-bottom: 11px;
+        border: 1px solid var(--border);
+      }
+      .tab {
+        flex: 1;
+        padding: 7px 4px;
+        border: none;
+        background: transparent;
+        color: var(--muted);
+        font-family: inherit;
+        font-size: 0.6rem;
+        border-radius: 7px;
+        cursor: pointer;
+        letter-spacing: 0.8px;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        font-weight: 500;
+        text-transform: uppercase;
+      }
+      .tab svg {
+        width: 13px;
+        height: 13px;
+      }
+      .tab.on {
+        background: var(--card);
+        color: var(--text);
+        box-shadow: 0 1px 8px rgba(0, 0, 0, 0.4);
+      }
+
+      .pane {
+        display: none;
+      }
+      .pane.on {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+      }
+
+      .opt {
+        flex: 1;
+        min-width: 64px;
+        padding: 9px 4px 7px;
+        border: 1px solid var(--border);
+        background: var(--card);
+        color: var(--muted2);
+        font-family: inherit;
+        font-size: 0.58rem;
+        border-radius: 10px;
+        cursor: pointer;
+        text-align: center;
+        letter-spacing: 0.5px;
+        transition: all 0.18s;
+        font-weight: 500;
+      }
+      .opt .opt-ico {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 4px;
+      }
+      .opt .opt-ico svg {
+        width: 16px;
+        height: 16px;
+      }
+      .opt.on {
+        border-color: var(--accent);
+        background: rgba(232, 197, 71, 0.1);
+        color: var(--accent);
+      }
+      .opt:hover:not(.on) {
+        border-color: var(--border-hi);
+        color: var(--text);
+      }
+
+      /* FILTER PANE — horizontal scroll */
+      #pane-filter.on {
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 8px;
+        overflow-x: auto;
+        padding-bottom: 4px;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+      }
+      #pane-filter::-webkit-scrollbar {
+        display: none;
+      }
+      .filter-opt {
+        flex-shrink: 0;
+        width: 68px;
+        cursor: pointer;
+        border: none;
+        background: transparent;
+        padding: 0;
+        font-family: inherit;
+      }
+      .filter-thumb {
+        width: 68px;
+        height: 68px;
+        border-radius: 10px;
+        overflow: hidden;
+        border: 2px solid transparent;
+        transition: border-color 0.18s;
+        position: relative;
+      }
+      .filter-thumb canvas {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      .filter-thumb .filter-name {
+        position: absolute;
+        bottom: 3px;
+        left: 0;
+        right: 0;
+        text-align: center;
+        font-size: 0.52rem;
+        color: #fff;
+        font-weight: 600;
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+      }
+      .filter-opt.on .filter-thumb {
+        border-color: var(--accent);
+      }
+
+      /* SHOOT BTN */
+      .shoot-row {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 14px 16px 20px;
+        gap: 20px;
+        background: var(--surf);
+        border-top: 1px solid var(--border);
+      }
+      .shoot-btn {
+        width: 72px;
+        height: 72px;
+        border-radius: 50%;
+        background: var(--text);
+        border: none;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.1s;
+        box-shadow: 0 0 0 6px rgba(240, 240, 245, 0.1);
+      }
+      .shoot-btn svg {
+        width: 28px;
+        height: 28px;
+        color: var(--bg);
+      }
+      .shoot-btn:active {
+        transform: scale(0.91);
+        box-shadow: 0 0 0 3px rgba(240, 240, 245, 0.1);
+      }
+      .shoot-btn:disabled {
+        opacity: 0.25;
+        cursor: default;
+        transform: none;
+      }
+      .side-btn {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        background: var(--card);
+        border: 1px solid var(--border);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--muted2);
+        transition: all 0.15s;
+      }
+      .side-btn:hover {
+        border-color: var(--border-hi);
+        color: var(--text);
+      }
+      .side-btn svg {
+        width: 17px;
+        height: 17px;
+      }
+
+      /* RESULT */
+      #result {
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        padding: 14px 14px 28px;
+        gap: 13px;
+      }
+      #result.on {
+        display: flex;
+      }
+      .res-title {
+        font-family: "Instrument Serif", serif;
+        font-size: 1.55rem;
+        color: var(--text);
+        font-style: italic;
+        opacity: 0.9;
+        align-self: flex-start;
+        padding-left: 2px;
+      }
+
+      .canvas-area {
+        position: relative;
+        border-radius: var(--radius);
+        overflow: hidden;
+        width: 100%;
+        border: 1px solid var(--border);
+      }
+      #strip {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+
+      /* STICKER BAR */
+      .stk-bar {
+        width: 100%;
+        background: var(--card);
+        border-radius: var(--radius);
+        padding: 13px;
+        border: 1px solid var(--border);
+      }
+      .stk-label {
+        font-size: 0.58rem;
+        color: var(--muted);
+        letter-spacing: 2.5px;
+        text-transform: uppercase;
+        margin-bottom: 9px;
+        font-weight: 500;
+      }
+      .stk-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+      }
+      .stk-opt {
+        width: 38px;
+        height: 38px;
+        background: var(--surf);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.15s;
+        font-size: 1.25rem;
+      }
+      .stk-opt.on {
+        border-color: var(--accent);
+        background: rgba(232, 197, 71, 0.1);
+        transform: scale(1.08);
+      }
+      .stk-opt:hover:not(.on) {
+        border-color: var(--border-hi);
+      }
+      .text-row {
+        display: flex;
+        gap: 6px;
+        margin-top: 9px;
+      }
+      .text-row input {
+        flex: 1;
+        padding: 8px 10px;
+        border: 1px solid var(--border);
+        background: var(--surf);
+        color: var(--text);
+        font-family: inherit;
+        font-size: 0.72rem;
+        border-radius: 8px;
+        outline: none;
+        transition: border-color 0.15s;
+      }
+      .text-row input:focus {
+        border-color: var(--border-hi);
+      }
+      .text-row input::placeholder {
+        color: var(--muted);
+      }
+      .add-text-btn {
+        padding: 8px 13px;
+        background: var(--accent);
+        color: #0a0a0f;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-family: inherit;
+        font-size: 0.68rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        white-space: nowrap;
+        transition: opacity 0.15s;
+      }
+      .add-text-btn:hover {
+        opacity: 0.85;
+      }
+      .add-text-btn svg {
+        width: 14px;
+        height: 14px;
+      }
+      .undo-btn {
+        width: 100%;
+        padding: 8px;
+        background: transparent;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        color: var(--muted);
+        font-family: inherit;
+        font-size: 0.62rem;
+        cursor: pointer;
+        letter-spacing: 0.8px;
+        transition: all 0.15s;
+        margin-top: 7px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+      }
+      .undo-btn:hover {
+        border-color: var(--border-hi);
+        color: var(--text);
+      }
+      .undo-btn svg {
+        width: 14px;
+        height: 14px;
+      }
+
+      /* ACTIONS */
+      .actions {
+        display: flex;
+        gap: 8px;
+        width: 100%;
+      }
+      .retake-btn {
+        flex: 1;
+        padding: 12px;
+        background: var(--card);
+        color: var(--muted2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        font-family: inherit;
+        font-size: 0.68rem;
+        cursor: pointer;
+        letter-spacing: 0.5px;
+        transition: all 0.15s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        font-weight: 500;
+      }
+      .retake-btn:hover {
+        border-color: var(--border-hi);
+        color: var(--text);
+      }
+      .retake-btn svg {
+        width: 15px;
+        height: 15px;
+      }
+      .save-btn {
+        flex: 2;
+        padding: 12px;
+        background: var(--accent);
+        color: #0a0a0f;
+        border: none;
+        border-radius: var(--radius);
+        font-family: inherit;
+        font-size: 0.72rem;
+        cursor: pointer;
+        letter-spacing: 0.5px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        transition: opacity 0.15s;
+        position: relative;
+      }
+      .save-btn:hover {
+        opacity: 0.88;
+      }
+      .save-btn:active {
+        transform: scale(0.97);
+      }
+      .save-btn svg {
+        width: 15px;
+        height: 15px;
+      }
+
+      /* SAVE FORMAT PICKER */
+      .fmt-picker {
+        display: none;
+        position: absolute;
+        bottom: calc(100% + 8px);
+        right: 0;
+        background: var(--card);
+        border: 1px solid var(--border-hi);
+        border-radius: 10px;
+        overflow: hidden;
+        width: 120px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+        z-index: 50;
+      }
+      .fmt-picker.open {
+        display: block;
+      }
+      .fmt-item {
+        padding: 11px 14px;
+        font-size: 0.7rem;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--muted2);
+        font-family: "Space Grotesk", sans-serif;
+        font-weight: 500;
+        transition: all 0.12s;
+        letter-spacing: 0.5px;
+      }
+      .fmt-item:hover {
+        background: var(--surf);
+        color: var(--text);
+      }
+      .fmt-item svg {
+        width: 14px;
+        height: 14px;
+      }
+      .fmt-item + .fmt-item {
+        border-top: 1px solid var(--border);
+      }
+
+      /* GALLERY */
+      #gallery {
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        padding: 14px 14px 28px;
+        gap: 14px;
+      }
+      .gallery-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+        width: 100%;
+      }
+      .gallery-item {
+        border-radius: 8px;
+        overflow: hidden;
+        cursor: pointer;
+        aspect-ratio: 1;
+        border: 1px solid var(--border);
+        transition: border-color 0.15s;
+        position: relative;
+      }
+      .gallery-item:hover {
+        border-color: var(--border-hi);
+      }
+      .gallery-item img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      .gallery-empty {
+        color: var(--muted);
+        font-size: 0.75rem;
+        text-align: center;
+        padding: 40px 20px;
+        letter-spacing: 0.5px;
+      }
+
+      /* SCROLLBAR */
+      ::-webkit-scrollbar {
+        width: 4px;
+        height: 4px;
+      }
+      ::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.12);
+        border-radius: 2px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <div class="hdr">
+        <div class="hdr-logo">
+          <h1>Pixora</h1>
+          <span>Photo Strip</span>
+        </div>
+        <button class="hdr-icon" id="galleryBtn" title="Gallery">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="17"
+            height="17"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <rect x="3" y="3" width="7" height="7" />
+            <rect x="14" y="3" width="7" height="7" />
+            <rect x="14" y="14" width="7" height="7" />
+            <rect x="3" y="14" width="7" height="7" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- SHOOT -->
+      <div id="shoot">
+        <div class="cam-wrap" id="camWrap">
+          <video id="video" autoplay playsinline muted></video>
+          <div class="no-cam" id="noCam">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="40"
+              height="40"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"
+              />
+              <circle cx="12" cy="13" r="4" />
+            </svg>
+            <div style="font-size: 0.72rem; color: var(--muted)">
+              Camera access required
+            </div>
+          </div>
+          <button class="flip-btn" id="flipBtn">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <polyline points="1 4 1 10 7 10" />
+              <polyline points="23 20 23 14 17 14" />
+              <path
+                d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4-4.64 4.36A9 9 0 0 1 3.51 15"
+              />
+            </svg>
+          </button>
+          <div class="thumbs" id="thumbs"></div>
+          <div class="badge" id="badge">0 / 4</div>
+          <div class="cam-ui">
+            <div class="cam-tl"></div>
+            <div class="cam-tr"></div>
+            <div class="cam-bl"></div>
+            <div class="cam-br"></div>
+          </div>
+        </div>
+
+        <div class="ctrl">
+          <div class="tabs">
+            <button class="tab on" data-tab="layout">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect x="3" y="3" width="7" height="9" />
+                <rect x="14" y="3" width="7" height="5" />
+                <rect x="14" y="12" width="7" height="9" />
+                <rect x="3" y="16" width="7" height="5" />
+              </svg>
+              Layout
+            </button>
+            <button class="tab" data-tab="filter">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <circle cx="12" cy="12" r="3" />
+                <path
+                  d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"
+                />
+              </svg>
+              Filter
+            </button>
+            <button class="tab" data-tab="frame">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect x="3" y="3" width="18" height="18" rx="2" />
+                <rect x="7" y="7" width="10" height="10" />
+              </svg>
+              Frame
+            </button>
+          </div>
+
+          <div id="pane-layout" class="pane on">
+            <button class="opt on" data-layout="4-strip">
+              <div class="opt-ico">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                >
+                  <rect x="6" y="2" width="12" height="5" rx="1" />
+                  <rect x="6" y="9.5" width="12" height="5" rx="1" />
+                  <rect x="6" y="17" width="12" height="5" rx="1" />
+                  <rect x="6" y="24.5" width="12" height="5" rx="1" />
+                </svg>
+              </div>
+              4 Strip
+            </button>
+            <button class="opt" data-layout="2-strip">
+              <div class="opt-ico">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                >
+                  <rect x="4" y="3" width="16" height="8" rx="1" />
+                  <rect x="4" y="13" width="16" height="8" rx="1" />
+                </svg>
+              </div>
+              2 Strip
+            </button>
+            <button class="opt" data-layout="3-strip">
+              <div class="opt-ico">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                >
+                  <rect x="4" y="2" width="16" height="6" rx="1" />
+                  <rect x="4" y="9" width="16" height="6" rx="1" />
+                  <rect x="4" y="16" width="16" height="6" rx="1" />
+                </svg>
+              </div>
+              3 Strip
+            </button>
+            <button class="opt" data-layout="2x2">
+              <div class="opt-ico">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                >
+                  <rect x="3" y="3" width="8" height="8" rx="1" />
+                  <rect x="13" y="3" width="8" height="8" rx="1" />
+                  <rect x="3" y="13" width="8" height="8" rx="1" />
+                  <rect x="13" y="13" width="8" height="8" rx="1" />
+                </svg>
+              </div>
+              2×2
+            </button>
+            <button class="opt" data-layout="3x3">
+              <div class="opt-ico">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                >
+                  <rect x="2" y="2" width="5.5" height="5.5" rx="0.5" />
+                  <rect x="9.25" y="2" width="5.5" height="5.5" rx="0.5" />
+                  <rect x="16.5" y="2" width="5.5" height="5.5" rx="0.5" />
+                  <rect x="2" y="9.25" width="5.5" height="5.5" rx="0.5" />
+                  <rect x="9.25" y="9.25" width="5.5" height="5.5" rx="0.5" />
+                  <rect x="16.5" y="9.25" width="5.5" height="5.5" rx="0.5" />
+                  <rect x="2" y="16.5" width="5.5" height="5.5" rx="0.5" />
+                  <rect x="9.25" y="16.5" width="5.5" height="5.5" rx="0.5" />
+                  <rect x="16.5" y="16.5" width="5.5" height="5.5" rx="0.5" />
+                </svg>
+              </div>
+              3×3
+            </button>
+            <button class="opt" data-layout="single">
+              <div class="opt-ico">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                >
+                  <rect x="3" y="3" width="18" height="18" rx="2" />
+                </svg>
+              </div>
+              Single
+            </button>
+          </div>
+
+          <div id="pane-filter" class="pane"></div>
+
+          <div id="pane-frame" class="pane">
+            <button class="opt on" data-frame="classic">
+              <div class="opt-ico">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                >
+                  <rect x="3" y="3" width="18" height="18" rx="1" />
+                </svg>
+              </div>
+              Classic
+            </button>
+            <button class="opt" data-frame="film">
+              <div class="opt-ico">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                >
+                  <rect x="2" y="2" width="20" height="20" rx="2.18" />
+                  <rect x="7" y="2" width="3" height="4" />
+                  <rect x="14" y="2" width="3" height="4" />
+                  <rect x="14" y="18" width="3" height="4" />
+                  <rect x="7" y="18" width="3" height="4" />
+                </svg>
+              </div>
+              Film
+            </button>
+            <button class="opt" data-frame="polaroid">
+              <div class="opt-ico">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                >
+                  <rect x="3" y="2" width="18" height="20" rx="1" />
+                  <line x1="3" y1="17" x2="21" y2="17" />
+                </svg>
+              </div>
+              Polaroid
+            </button>
+            <button class="opt" data-frame="neon">
+              <div class="opt-ico">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                >
+                  <rect x="3" y="3" width="18" height="18" rx="1" />
+                  <rect x="5" y="5" width="14" height="14" rx="0.5" />
+                </svg>
+              </div>
+              Neon
+            </button>
+            <button class="opt" data-frame="minimal">
+              <div class="opt-ico">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                >
+                  <line x1="5" y1="5" x2="5" y2="8" />
+                  <line x1="5" y1="5" x2="8" y2="5" />
+                  <line x1="19" y1="5" x2="16" y2="5" />
+                  <line x1="19" y1="5" x2="19" y2="8" />
+                  <line x1="5" y1="19" x2="5" y2="16" />
+                  <line x1="5" y1="19" x2="8" y2="19" />
+                  <line x1="19" y1="19" x2="16" y2="19" />
+                  <line x1="19" y1="19" x2="19" y2="16" />
+                </svg>
+              </div>
+              Minimal
+            </button>
+            <button class="opt" data-frame="dark">
+              <div class="opt-ico">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                >
+                  <rect
+                    x="3"
+                    y="3"
+                    width="18"
+                    height="18"
+                    rx="1"
+                    fill="currentColor"
+                    fill-opacity="0.3"
+                  />
+                </svg>
+              </div>
+              Dark
+            </button>
+          </div>
+        </div>
+
+        <div class="shoot-row">
+          <button class="side-btn" id="settingsBtn" title="Timer">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <polyline points="12 6 12 12 16 14" />
+            </svg>
+          </button>
+          <button class="shoot-btn" id="shootBtn">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"
+              />
+              <circle cx="12" cy="13" r="4" />
+            </svg>
+          </button>
+          <button class="side-btn" id="flipBtn2" title="Flip">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M9 10l-5 5 5 5" />
+              <path d="M15 10l5 5-5 5" />
+              <path d="M4 15h16" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- RESULT -->
+      <div id="result">
+        <div class="res-title">Your strip</div>
+        <div class="canvas-area" id="canvasArea">
+          <canvas id="strip"></canvas>
+        </div>
+        <div class="stk-bar">
+          <div class="stk-label">Tap strip to place</div>
+          <div class="stk-row" id="stkRow"></div>
+          <div class="text-row">
+            <input type="text" id="textInput" placeholder="Add text overlay…" />
+            <button class="add-text-btn" id="addTextBtn">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+              Add
+            </button>
+          </div>
+          <button class="undo-btn" id="undoBtn">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <polyline points="9 14 4 9 9 4" />
+              <path d="M20 20v-7a4 4 0 0 0-4-4H4" />
+            </svg>
+            Undo last
+          </button>
+        </div>
+        <div class="actions">
+          <button class="retake-btn" id="retakeBtn">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <polyline points="1 4 1 10 7 10" />
+              <path d="M3.51 15a9 9 0 1 0 .49-3.51" />
+            </svg>
+            Retake
+          </button>
+          <div style="position: relative; flex: 2">
+            <button class="save-btn" id="saveBtn" style="width: 100%">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              Save
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                style="width: 12px; height: 12px; margin-left: 2px"
+              >
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </button>
+            <div class="fmt-picker" id="fmtPicker">
+              <div class="fmt-item" data-fmt="jpg">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  width="14"
+                  height="14"
+                >
+                  <rect x="3" y="3" width="18" height="18" rx="2" />
+                  <circle cx="8.5" cy="8.5" r="1.5" />
+                  <polyline points="21 15 16 10 5 21" />
+                </svg>
+                JPG
+              </div>
+              <div class="fmt-item" data-fmt="png">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  width="14"
+                  height="14"
+                >
+                  <rect x="3" y="3" width="18" height="18" rx="2" />
+                  <path
+                    d="M9 9h1v6H9V9zm6 0h-2a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h2"
+                  />
+                </svg>
+                PNG
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GALLERY -->
+      <div id="gallery">
+        <div class="res-title">Gallery</div>
+        <div class="gallery-grid" id="galleryGrid"></div>
+        <div class="actions">
+          <button class="retake-btn" id="backBtn">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <line x1="19" y1="12" x2="5" y2="12" />
+              <polyline points="12 19 5 12 12 5" />
+            </svg>
+            Back
+          </button>
+        </div>
+      </div>
+    </div>
+    <!-- /app -->
+
+    <script>
+      /* ─── INSTAGRAM-STYLE FILTER DEFINITIONS ─── */
+      const FILTERS = {
+        Normal: { css: "none", canvas: (ctx, w, h) => {} },
+        Clarendon: {
+          css: "contrast(1.2) saturate(1.35)",
+          canvas: applyContrast1_2Sat1_35,
+        },
+        Gingham: {
+          css: "brightness(1.05) hue-rotate(-10deg) sepia(0.15)",
+          canvas: applyGingham,
+        },
+        Moon: {
+          css: "grayscale(1) brightness(1.1) contrast(1.1)",
+          canvas: applyMoon,
+        },
+        Lark: {
+          css: "contrast(0.9) brightness(1.15) saturate(1.4)",
+          canvas: applyLark,
+        },
+        Reyes: {
+          css: "sepia(0.4) brightness(1.1) contrast(0.85) saturate(0.75)",
+          canvas: applyReyes,
+        },
+        Juno: {
+          css: "sepia(0.1) contrast(1.2) brightness(1.05) saturate(1.3) hue-rotate(-5deg)",
+          canvas: applyJuno,
+        },
+        Slumber: {
+          css: "saturate(0.5) brightness(1.05)",
+          canvas: applySlumber,
+        },
+        Crema: {
+          css: "sepia(0.3) saturate(0.7) contrast(1.1) brightness(1.05)",
+          canvas: applyCrema,
+        },
+        Ludwig: {
+          css: "contrast(1.15) saturate(0.8) brightness(1.05)",
+          canvas: applyLudwig,
+        },
+        Aden: {
+          css: "hue-rotate(-20deg) contrast(0.9) saturate(0.85) brightness(1.2)",
+          canvas: applyAden,
+        },
+        Perpetua: {
+          css: "contrast(1.1) brightness(1.25) saturate(1.1)",
+          canvas: applyPerpetua,
+        },
+      };
+
+      function applyContrast1_2Sat1_35(ctx, w, h) {
+        applyCSS(ctx, w, h, "contrast(1.2) saturate(1.35)");
+      }
+      function applyGingham(ctx, w, h) {
+        applyCSS(ctx, w, h, "brightness(1.05) hue-rotate(-10deg) sepia(0.15)");
+      }
+      function applyMoon(ctx, w, h) {
+        applyCSS(ctx, w, h, "grayscale(1) brightness(1.1) contrast(1.1)");
+      }
+      function applyLark(ctx, w, h) {
+        applyCSS(ctx, w, h, "contrast(0.9) brightness(1.15) saturate(1.4)");
+      }
+      function applyReyes(ctx, w, h) {
+        applyCSS(
+          ctx,
+          w,
+          h,
+          "sepia(0.4) brightness(1.1) contrast(0.85) saturate(0.75)",
+        );
+      }
+      function applyJuno(ctx, w, h) {
+        applyCSS(
+          ctx,
+          w,
+          h,
+          "sepia(0.1) contrast(1.2) brightness(1.05) saturate(1.3) hue-rotate(-5deg)",
+        );
+      }
+      function applySlumber(ctx, w, h) {
+        applyCSS(ctx, w, h, "saturate(0.5) brightness(1.05)");
+      }
+      function applyCrema(ctx, w, h) {
+        applyCSS(
+          ctx,
+          w,
+          h,
+          "sepia(0.3) saturate(0.7) contrast(1.1) brightness(1.05)",
+        );
+      }
+      function applyLudwig(ctx, w, h) {
+        applyCSS(ctx, w, h, "contrast(1.15) saturate(0.8) brightness(1.05)");
+      }
+      function applyAden(ctx, w, h) {
+        applyCSS(
+          ctx,
+          w,
+          h,
+          "hue-rotate(-20deg) contrast(0.9) saturate(0.85) brightness(1.2)",
+        );
+      }
+      function applyPerpetua(ctx, w, h) {
+        applyCSS(ctx, w, h, "contrast(1.1) brightness(1.25) saturate(1.1)");
+      }
+      function applyCSS(ctx, w, h, f) {
+        /* CSS-equivalent; actual pixel ops via offscreen canvas */
+      }
+
+      /* ─── CONSTANTS ─── */
+      const STICKERS = [
+        "✨",
+        "💖",
+        "🌟",
+        "🎀",
+        "🦋",
+        "🌈",
+        "🔥",
+        "😎",
+        "🌸",
+        "💫",
+        "🎉",
+        "🍓",
+        "🦄",
+        "💎",
+        "🎵",
+        "🌙",
+        "⭐",
+        "🌺",
+        "🐝",
+        "🍬",
+      ];
+      const PHOTO_COUNT = {
+        single: 1,
+        "2-strip": 2,
+        "3-strip": 3,
+        "4-strip": 4,
+        "2x2": 4,
+        "3x3": 9,
+      };
+
+      /* ─── STATE ─── */
+      let layout = "4-strip";
+      let filterKey = "Normal";
+      let frameKey = "classic";
+      let facingMode = "user";
+      let photos = [];
+      let stream = null;
+      let shooting = false;
+      let selSticker = "✨";
+      let placedStickers = [];
+      let gallery = JSON.parse(localStorage.getItem("pixoraGallery") || "[]");
+      let fmtOpen = false;
+
+      /* ─── DOM ─── */
+      const video = document.getElementById("video");
+      const strip = document.getElementById("strip");
+      const canvasArea = document.getElementById("canvasArea");
+
+      /* ─── CAMERA ─── */
+      async function startCam() {
+        if (stream) stream.getTracks().forEach((t) => t.stop());
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: {
+              facingMode,
+              width: { ideal: 1280 },
+              height: { ideal: 1280 },
+            },
+            audio: false,
+          });
+          video.srcObject = stream;
+          document.getElementById("noCam").style.display = "none";
+          video.style.display = "";
+          applyVideoFilter();
+        } catch {
+          document.getElementById("noCam").style.display = "flex";
+          video.style.display = "none";
+        }
+      }
+      function applyVideoFilter() {
+        video.style.filter = FILTERS[filterKey]?.css || "none";
+      }
+
+      document.getElementById("flipBtn").addEventListener("click", () => {
+        facingMode = facingMode === "user" ? "environment" : "user";
+        startCam();
+      });
+      document.getElementById("flipBtn2").addEventListener("click", () => {
+        facingMode = facingMode === "user" ? "environment" : "user";
+        startCam();
+      });
+
+      /* ─── TABS ─── */
+      document.querySelectorAll(".tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document
+            .querySelectorAll(".tab")
+            .forEach((b) => b.classList.remove("on"));
+          document
+            .querySelectorAll(".pane")
+            .forEach((p) => p.classList.remove("on"));
+          btn.classList.add("on");
+          document
+            .getElementById("pane-" + btn.dataset.tab)
+            .classList.add("on");
+        });
+      });
+
+      document.querySelectorAll("[data-layout]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document
+            .querySelectorAll("[data-layout]")
+            .forEach((b) => b.classList.remove("on"));
+          btn.classList.add("on");
+          layout = btn.dataset.layout;
+          updateBadge(0);
+          savePrefs();
+        });
+      });
+
+      document.querySelectorAll("[data-frame]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document
+            .querySelectorAll("[data-frame]")
+            .forEach((b) => b.classList.remove("on"));
+          btn.classList.add("on");
+          frameKey = btn.dataset.frame;
+          savePrefs();
+        });
+      });
+
+      function savePrefs() {
+        localStorage.setItem(
+          "pixoraPrefs",
+          JSON.stringify({ layout, filterKey, frameKey }),
+        );
+      }
+      function updateBadge(n) {
+        document.getElementById("badge").textContent =
+          `${n} / ${PHOTO_COUNT[layout]}`;
+      }
+
+      /* ─── FILTER THUMBNAILS ─── */
+      function buildFilterPane() {
+        const pane = document.getElementById("pane-filter");
+        pane.innerHTML = "";
+        Object.keys(FILTERS).forEach((name) => {
+          const btn = document.createElement("button");
+          btn.className = "filter-opt" + (name === filterKey ? " on" : "");
+          btn.dataset.filter = name;
+          const wrap = document.createElement("div");
+          wrap.className = "filter-thumb";
+          const c = document.createElement("canvas");
+          c.width = 68;
+          c.height = 68;
+          const label = document.createElement("div");
+          label.className = "filter-name";
+          label.textContent = name;
+          wrap.appendChild(c);
+          wrap.appendChild(label);
+          btn.appendChild(wrap);
+          pane.appendChild(btn);
+          // Render preview when cam ready
+          video.addEventListener(
+            "canplay",
+            () => renderFilterPreview(c, name),
+            { once: false },
+          );
+          btn.addEventListener("click", () => {
+            document
+              .querySelectorAll(".filter-opt")
+              .forEach((b) => b.classList.remove("on"));
+            btn.classList.add("on");
+            filterKey = name;
+            applyVideoFilter();
+            savePrefs();
+          });
+        });
+        scheduleFilterPreviews();
+      }
+
+      function scheduleFilterPreviews() {
+        requestAnimationFrame(() => {
+          const cs = document.querySelectorAll(".filter-thumb canvas");
+          cs.forEach((c, i) => {
+            const name = Object.keys(FILTERS)[i];
+            renderFilterPreview(c, name);
+          });
+          setTimeout(scheduleFilterPreviews, 2000);
+        });
+      }
+
+      function renderFilterPreview(c, name) {
+        if (video.videoWidth === 0) return;
+        const ctx = c.getContext("2d");
+        const vw = video.videoWidth,
+          vh = video.videoHeight;
+        const sz = Math.min(vw, vh);
+        const sx = (vw - sz) / 2,
+          sy = (vh - sz) / 2;
+        const tmp = document.createElement("canvas");
+        tmp.width = 68;
+        tmp.height = 68;
+        const tc = tmp.getContext("2d");
+        tc.filter = FILTERS[name]?.css || "none";
+        if (facingMode === "user") {
+          tc.translate(68, 0);
+          tc.scale(-1, 1);
+        }
+        tc.drawImage(video, sx, sy, sz, sz, 0, 0, 68, 68);
+        ctx.clearRect(0, 0, 68, 68);
+        ctx.drawImage(tmp, 0, 0);
+      }
+
+      /* ─── SHOOT ─── */
+      document.getElementById("shootBtn").addEventListener("click", startShoot);
+
+      async function startShoot() {
+        if (shooting) return;
+        shooting = true;
+        document.getElementById("shootBtn").disabled = true;
+        photos = [];
+        placedStickers = [];
+        const cnt = PHOTO_COUNT[layout];
+        buildThumbs(cnt);
+        updateBadge(0);
+        for (let i = 0; i < cnt; i++) {
+          await doCountdown();
+          const url = snapPhoto();
+          doFlash();
+          photos.push(url);
+          updateBadge(i + 1);
+          fillThumb(i, url);
+          if (i < cnt - 1) await sleep(600);
+        }
+        shooting = false;
+        document.getElementById("shootBtn").disabled = false;
+        await sleep(400);
+        showResult();
+      }
+
+      function buildThumbs(n) {
+        const el = document.getElementById("thumbs");
+        el.innerHTML = "";
+        for (let i = 0; i < n; i++) {
+          const d = document.createElement("div");
+          d.className = "thumb";
+          d.id = "th" + i;
+          d.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>`;
+          el.appendChild(d);
+        }
+      }
+      function fillThumb(i, url) {
+        const d = document.getElementById("th" + i);
+        const img = document.createElement("img");
+        img.src = url;
+        d.innerHTML = "";
+        d.appendChild(img);
+      }
+
+      async function doCountdown() {
+        const wrap = document.getElementById("camWrap");
+        for (let n = 3; n >= 1; n--) {
+          playBeep(600 + n * 100, 300);
+          await new Promise((res) => {
+            const ov = document.createElement("div");
+            ov.className = "cdown-wrap";
+            const sp = document.createElement("span");
+            sp.className = "cdown-num";
+            sp.textContent = n;
+            ov.appendChild(sp);
+            wrap.appendChild(ov);
+            setTimeout(() => {
+              ov.remove();
+              res();
+            }, 920);
+          });
+        }
+      }
+
+      function snapPhoto() {
+        const c = document.createElement("canvas");
+        const vw = video.videoWidth || 640,
+          vh = video.videoHeight || 640;
+        const sz = Math.min(vw, vh);
+        const sx = (vw - sz) / 2,
+          sy = (vh - sz) / 2;
+        c.width = 400;
+        c.height = 400;
+        const ctx = c.getContext("2d");
+        ctx.filter = FILTERS[filterKey]?.css || "none";
+        if (facingMode === "user") {
+          ctx.translate(400, 0);
+          ctx.scale(-1, 1);
+        }
+        ctx.drawImage(video, sx, sy, sz, sz, 0, 0, 400, 400);
+        ctx.filter = "none";
+        return c.toDataURL("image/jpeg", 0.92);
+      }
+
+      function doFlash() {
+        playShutter();
+        const wrap = document.getElementById("camWrap");
+        const f = document.createElement("div");
+        f.className = "flash-el";
+        wrap.appendChild(f);
+        setTimeout(() => f.remove(), 360);
+      }
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+      /* ─── SOUNDS ─── */
+      function playBeep(freq = 800, dur = 200) {
+        try {
+          const ac = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = ac.createOscillator(),
+            g = ac.createGain();
+          osc.connect(g);
+          g.connect(ac.destination);
+          osc.frequency.value = freq;
+          osc.type = "sine";
+          g.gain.setValueAtTime(0.25, ac.currentTime);
+          g.gain.exponentialRampToValueAtTime(
+            0.01,
+            ac.currentTime + dur / 1000,
+          );
+          osc.start(ac.currentTime);
+          osc.stop(ac.currentTime + dur / 1000);
+        } catch {}
+      }
+      function playShutter() {
+        playBeep(1100, 80);
+      }
+
+      /* ─── SCREENS ─── */
+      function showResult() {
+        document.getElementById("shoot").style.display = "none";
+        document.getElementById("result").classList.add("on");
+        document.getElementById("gallery").style.display = "none";
+        buildStickerRow();
+        renderStrip();
+      }
+      function showShoot() {
+        document.getElementById("shoot").style.display = "";
+        document.getElementById("result").classList.remove("on");
+        document.getElementById("gallery").style.display = "none";
+        photos = [];
+        placedStickers = [];
+        updateBadge(0);
+        document.getElementById("thumbs").innerHTML = "";
+      }
+      function showGallery() {
+        document.getElementById("shoot").style.display = "none";
+        document.getElementById("result").classList.remove("on");
+        document.getElementById("gallery").style.display = "flex";
+        renderGallery();
+      }
+      document.getElementById("retakeBtn").addEventListener("click", showShoot);
+      document
+        .getElementById("galleryBtn")
+        .addEventListener("click", showGallery);
+      document.getElementById("backBtn").addEventListener("click", () => {
+        if (photos.length) showResult();
+        else showShoot();
+      });
+
+      /* ─── GALLERY ─── */
+      function renderGallery() {
+        const grid = document.getElementById("galleryGrid");
+        grid.innerHTML = "";
+        if (!gallery.length) {
+          grid.innerHTML = `<div class="gallery-empty" style="grid-column:1/-1">No photos saved yet</div>`;
+          return;
+        }
+        gallery
+          .slice()
+          .reverse()
+          .forEach((item) => {
+            const d = document.createElement("div");
+            d.className = "gallery-item";
+            const img = document.createElement("img");
+            img.src = item.dataURL;
+            d.appendChild(img);
+            d.addEventListener("click", () => {
+              const a = document.createElement("a");
+              a.download = `pixora-${item.date}.${item.fmt || "jpg"}`;
+              a.href = item.dataURL;
+              a.click();
+            });
+            grid.appendChild(d);
+          });
+      }
+
+      /* ─── STICKERS ─── */
+      function buildStickerRow() {
+        const row = document.getElementById("stkRow");
+        row.innerHTML = "";
+        STICKERS.forEach((s) => {
+          const b = document.createElement("button");
+          b.className = "stk-opt" + (s === selSticker ? " on" : "");
+          b.textContent = s;
+          b.addEventListener("click", () => {
+            selSticker = s;
+            document
+              .querySelectorAll(".stk-opt")
+              .forEach((x) => x.classList.remove("on"));
+            b.classList.add("on");
+          });
+          row.appendChild(b);
+        });
+      }
+
+      canvasArea.addEventListener("click", (e) => {
+        const rect = strip.getBoundingClientRect();
+        placedStickers.push({
+          type: "emoji",
+          content: selSticker,
+          xR: (e.clientX - rect.left) / rect.width,
+          yR: (e.clientY - rect.top) / rect.height,
+        });
+        renderStrip();
+      });
+
+      document.getElementById("addTextBtn").addEventListener("click", () => {
+        const text = document.getElementById("textInput").value.trim();
+        if (text) {
+          placedStickers.push({
+            type: "text",
+            content: text,
+            xR: 0.5,
+            yR: 0.5,
+          });
+          document.getElementById("textInput").value = "";
+          renderStrip();
+        }
+      });
+
+      document.getElementById("undoBtn").addEventListener("click", () => {
+        if (placedStickers.length) {
+          placedStickers.pop();
+          renderStrip();
+        }
+      });
+
+      /* ─── RENDER STRIP ─── */
+      async function renderStrip() {
+        const ctx = strip.getContext("2d");
+        const SZ = 360,
+          PAD = 20,
+          GAP = 10;
+        let W, H, slots;
+        switch (layout) {
+          case "single":
+            W = SZ + PAD * 2;
+            H = SZ + PAD * 2;
+            slots = [{ x: PAD, y: PAD }];
+            break;
+          case "2-strip":
+            W = SZ + PAD * 2;
+            H = SZ * 2 + GAP + PAD * 2;
+            slots = [0, 1].map((i) => ({ x: PAD, y: PAD + i * (SZ + GAP) }));
+            break;
+          case "3-strip":
+            W = SZ + PAD * 2;
+            H = SZ * 3 + GAP * 2 + PAD * 2;
+            slots = [0, 1, 2].map((i) => ({ x: PAD, y: PAD + i * (SZ + GAP) }));
+            break;
+          case "4-strip":
+            W = SZ + PAD * 2;
+            H = SZ * 4 + GAP * 3 + PAD * 2;
+            slots = [0, 1, 2, 3].map((i) => ({
+              x: PAD,
+              y: PAD + i * (SZ + GAP),
+            }));
+            break;
+          case "2x2": {
+            const s2 = 170;
+            W = s2 * 2 + GAP + PAD * 2;
+            H = s2 * 2 + GAP + PAD * 2;
+            slots = [
+              { x: PAD, y: PAD },
+              { x: PAD + s2 + GAP, y: PAD },
+              { x: PAD, y: PAD + s2 + GAP },
+              { x: PAD + s2 + GAP, y: PAD + s2 + GAP },
+            ];
+            break;
+          }
+          case "3x3": {
+            const s3 = 110;
+            W = s3 * 3 + GAP * 2 + PAD * 2;
+            H = s3 * 3 + GAP * 2 + PAD * 2;
+            slots = [];
+            for (let r = 0; r < 3; r++)
+              for (let c = 0; c < 3; c++)
+                slots.push({
+                  x: PAD + c * (s3 + GAP),
+                  y: PAD + r * (s3 + GAP),
+                  sz: s3,
+                });
+            break;
+          }
+          default:
+            W = SZ + PAD * 2;
+            H = SZ + PAD * 2;
+            slots = [{ x: PAD, y: PAD }];
+        }
+
+        let extraB = 0;
+        if (frameKey === "polaroid") extraB = 54;
+
+        strip.width = W;
+        strip.height = H + extraB;
+
+        // BG
+        drawBg(ctx, W, H + extraB, frameKey);
+
+        // Photos
+        const imgs = await Promise.all(photos.map(loadImg));
+        imgs.forEach((img, i) => {
+          const sl = slots[i];
+          if (!sl || !img) return;
+          const slotSz = sl.sz || SZ;
+          drawPhoto(ctx, img, sl.x, sl.y, slotSz, slotSz, frameKey);
+        });
+
+        // Empty slots
+        const cnt = PHOTO_COUNT[layout];
+        for (let i = photos.length; i < cnt; i++) {
+          const sl = slots[i];
+          if (!sl) continue;
+          const slotSz = sl.sz || SZ;
+          ctx.fillStyle = "rgba(255,255,255,0.06)";
+          ctx.fillRect(sl.x, sl.y, slotSz, slotSz);
+        }
+
+        // Frame overlays
+        if (frameKey === "film") drawFilm(ctx, W, H + extraB, 20);
+        if (frameKey === "polaroid") drawPolaroidFooter(ctx, W, H + extraB);
+        if (frameKey === "neon") drawNeonBorder(ctx, W, H + extraB);
+        if (frameKey === "minimal") drawMinimalCorners(ctx, W, H + extraB);
+
+        // Stickers
+        ctx.textBaseline = "middle";
+        ctx.textAlign = "center";
+        placedStickers.forEach((s) => {
+          const cx = s.xR * W,
+            cy = s.yR * (H + extraB);
+          if (s.type === "emoji") {
+            ctx.font = "48px serif";
+            ctx.fillText(s.content, cx, cy);
+          } else {
+            ctx.font = "bold 22px 'Space Grotesk',sans-serif";
+            ctx.strokeStyle = "rgba(0,0,0,0.7)";
+            ctx.lineWidth = 3;
+            ctx.strokeText(s.content, cx, cy);
+            ctx.fillStyle = "#fff";
+            ctx.fillText(s.content, cx, cy);
+          }
+        });
+      }
+
+      function loadImg(src) {
+        return new Promise((res) => {
+          const img = new Image();
+          img.onload = () => res(img);
+          img.onerror = () => res(null);
+          img.src = src;
+        });
+      }
+
+      function drawBg(ctx, W, H, frame) {
+        const colors = {
+          classic: "#ffffff",
+          film: "#0a0a0a",
+          neon: "#06041a",
+          polaroid: "#fffcf0",
+          minimal: "#f8f8f8",
+          dark: "#111116",
+        };
+        ctx.fillStyle = colors[frame] || "#fff";
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      function drawPhoto(ctx, img, x, y, w, h, frame) {
+        ctx.save();
+        if (frame === "dark") {
+          ctx.fillStyle = "rgba(255,255,255,0.06)";
+          ctx.fillRect(x - 2, y - 2, w + 4, h + 4);
+        }
+        ctx.beginPath();
+        ctx.rect(x, y, w, h);
+        ctx.clip();
+        ctx.drawImage(img, x, y, w, h);
+        ctx.restore();
+      }
+
+      function drawFilm(ctx, W, H, side) {
+        ctx.save();
+        ctx.fillStyle = "#111";
+        ctx.fillRect(0, 0, side, H);
+        ctx.fillRect(W - side, 0, side, H);
+        ctx.fillStyle = "#060606";
+        for (let y = 12; y < H - 10; y += 24) {
+          roundRect(ctx, 4, y, side - 8, 10, 2);
+          ctx.fill();
+          roundRect(ctx, W - side + 4, y, side - 8, 10, 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+      function roundRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
+      function drawPolaroidFooter(ctx, W, H) {
+        ctx.save();
+        ctx.fillStyle = "rgba(0,0,0,0.2)";
+        ctx.font = "12px 'Space Grotesk',sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("Pixora", W / 2, H - 16);
+        ctx.restore();
+      }
+      function drawNeonBorder(ctx, W, H) {
+        ctx.save();
+        ctx.strokeStyle = "#c084fc";
+        ctx.lineWidth = 2;
+        ctx.shadowColor = "#c084fc";
+        ctx.shadowBlur = 18;
+        ctx.strokeRect(5, 5, W - 10, H - 10);
+        ctx.restore();
+      }
+      function drawMinimalCorners(ctx, W, H) {
+        ctx.save();
+        ctx.strokeStyle = "#333";
+        ctx.lineWidth = 1.5;
+        const sz = 16;
+        [
+          [8, 8],
+          [W - 8, 8],
+          [8, H - 8],
+          [W - 8, H - 8],
+        ].forEach(([cx, cy]) => {
+          const dx = cx < W / 2 ? 1 : -1,
+            dy = cy < H / 2 ? 1 : -1;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy + dy * sz);
+          ctx.lineTo(cx, cy);
+          ctx.lineTo(cx + dx * sz, cy);
+          ctx.stroke();
+        });
+        ctx.restore();
+      }
+
+      /* ─── SAVE WITH FORMAT PICKER ─── */
+      document.getElementById("saveBtn").addEventListener("click", (e) => {
+        e.stopPropagation();
+        fmtOpen = !fmtOpen;
+        document.getElementById("fmtPicker").classList.toggle("open", fmtOpen);
+      });
+      document.addEventListener("click", () => {
+        fmtOpen = false;
+        document.getElementById("fmtPicker").classList.remove("open");
+      });
+
+      document.querySelectorAll(".fmt-item").forEach((item) => {
+        item.addEventListener("click", async (e) => {
+          e.stopPropagation();
+          const fmt = item.dataset.fmt;
+          await renderStrip();
+          await sleep(100);
+          const dataURL =
+            fmt === "png"
+              ? strip.toDataURL("image/png")
+              : strip.toDataURL("image/jpeg", 0.93);
+          const a = document.createElement("a");
+          a.download = `pixora-${Date.now()}.${fmt}`;
+          a.href = dataURL;
+          a.click();
+          gallery.push({ dataURL, date: Date.now(), fmt });
+          localStorage.setItem("pixoraGallery", JSON.stringify(gallery));
+          fmtOpen = false;
+          document.getElementById("fmtPicker").classList.remove("open");
+        });
+      });
+
+      /* ─── INIT ─── */
+      buildFilterPane();
+      updateBadge(0);
+      startCam();
+      const prefs = JSON.parse(localStorage.getItem("pixoraPrefs") || "{}");
+      if (prefs.layout) layout = prefs.layout;
+      if (prefs.filterKey) filterKey = prefs.filterKey;
+      if (prefs.frameKey) frameKey = prefs.frameKey;
+      document
+        .querySelectorAll("[data-layout]")
+        .forEach((b) => b.classList.toggle("on", b.dataset.layout === layout));
+      document
+        .querySelectorAll("[data-filter]")
+        .forEach((b) =>
+          b.classList.toggle("on", b.dataset.filter === filterKey),
+        );
+      document
+        .querySelectorAll("[data-frame]")
+        .forEach((b) => b.classList.toggle("on", b.dataset.frame === frameKey));
+      applyVideoFilter();
+    </script>
+  </body>
+</html>
